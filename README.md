@@ -1,21 +1,33 @@
 # 🌊 Panta Rhei
 
-*"Everything flows"* — Panta Rhei (PR) is an interactive changelog explorer. Point it at any GitHub or GitLab repository and query its changelog using natural language, powered by the LLM of your choice.
+Panta Rhei (PR) is a interactive changelog explorer. Point it at any GitHub, 
+GitLab, or Codeberg repository and query its changelog using natural language,
+powered by the LLM (local or online) of your choice.
 
-## What it does
+## Challenge the changelog!
 
-1. You provide a repository URL (e.g. `https://github.com/kubernetes/kubernetes`)
-2. PR discovers the project's changelog — it looks for `CHANGELOG.md`, `CHANGES.md`, `HISTORY.md`, and falls back to the GitHub/GitLab releases API
-3. You ask questions in plain English and get answers grounded in the actual changelog content
+1. You provide a repository URL such as `https://github.com/kubernetes/kubernetes`.
+2. PR discovers the project's changelog, searching it for `CHANGELOG.md`,
+   `CHANGES.md`, `HISTORY.md`, etc. and falls back to the repo releases API.
+3. You then view the release timeline or treemap and ask follow questions in 
+   plain English, getting answers grounded in the actual changelog content.
+
+![PR in action](docs/01_pr_selected_otel.png)
 
 Example questions:
 
 - *"What changed in the most recent release?"*
-- *"When did feature X ship?"*
+- *"When did feature X ship?"* --> follow up with what you mean by *X*
 - *"Summarize breaking changes in the last 3 releases"*
 - *"What security fixes were included recently?"*
 
-## Supported LLM providers
+Want to dive deeper before trying it out yourself? Check out the detailed
+[walkthrough](docs/walkthrough.md) and learn about PR's
+[architecture](docs/architecture.md).
+
+## Setup
+
+Supported LLM providers:
 
 | Provider | Model (default) | Notes |
 |---|---|---|
@@ -25,13 +37,13 @@ Example questions:
 | **Gemini** (Google) | gemini-pro | Requires API key |
 | **Local LLM** | llama3 | Ollama, LM Studio, or any OpenAI-compatible endpoint |
 
-## Prerequisites
+Prerequisites:
 
 - [Node.js](https://nodejs.org/) 18+ (LTS recommended)
 - **Default (Bedrock):** an AWS account with Bedrock model access enabled and credentials configured (env vars, `~/.aws/credentials`, or IAM role)
 - **Alternatively:** an API key for Claude, OpenAI, or Gemini, **or** a local LLM running with an OpenAI-compatible API (e.g. [Ollama](https://ollama.com/))
 
-## Getting started
+### Getting started
 
 Clone the repo and install dependencies:
 
@@ -49,7 +61,7 @@ npm run dev
 
 Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-## Configuring your LLM
+### Configuring your LLM
 
 PR defaults to **Amazon Bedrock** using your ambient AWS credentials. No API key is needed — just make sure your AWS credentials are configured and you have access to the Bedrock model in your chosen region (defaults to `eu-west-1`).
 
@@ -73,7 +85,7 @@ Provider notes:
 - **Cloud providers** (Claude, OpenAI, Gemini) — set `LLM_API_KEY` in `.env`.
 - **Local LLM** — select "Local LLM", set the base URL (defaults to `http://127.0.0.1:1234/v1`), and enter the model name. No API key required.
 
-### Using Ollama as a local provider
+Using Ollama as a local provider:
 
 ```sh
 # Install and start Ollama (https://ollama.com)
@@ -86,34 +98,3 @@ ollama pull llama3
 #   Base URL: http://localhost:11434/v1
 #   Model:    llama3
 ```
-
-## Production build
-
-```sh
-npm run build
-npm run preview   # preview the production build locally
-```
-
-For deployment, install the appropriate [SvelteKit adapter](https://svelte.dev/docs/kit/adapters) for your target platform (Vercel, Cloudflare, Node, etc.).
-
-## Project structure
-
-```
-src/
-├── app.css                        # Global styles (dark theme)
-├── lib/
-│   ├── types.ts                   # Shared types, example data, default models
-│   └── components/
-│       └── Settings.svelte        # LLM provider configuration modal
-└── routes/
-    ├── +page.svelte               # Landing page — URL input & examples
-    ├── chat/
-    │   └── +page.svelte           # Interactive chat interface
-    └── api/
-        ├── changelog/+server.ts   # Discovers & fetches changelogs
-        └── chat/+server.ts        # Proxies queries to LLM providers
-```
-
-## License
-
-MIT
